@@ -7,6 +7,8 @@ export const createSwipeControl = () => {
     right: new Set<Callback>(),
     down: new Set<Callback>(),
     left: new Set<Callback>(),
+    forward: new Set<Callback>(),
+    backward: new Set<Callback>(),
   };
 
   const handleDispatch = (callback: Callback) => {
@@ -19,20 +21,24 @@ export const createSwipeControl = () => {
 
   let touchStartX = 0;
   let touchStartY = 0;
+  let touchStartZ = 0;
 
   addEvent("touchstart", ({ touches }) => {
     touchStartX = touches[0].clientX;
     touchStartY = touches[0].clientY;
+    touchStartZ = touches[0].clientZ;
   });
 
   addEvent("touchmove", ({ touches }) => {
     const touchEndX = touches[0].clientX;
     const touchEndY = touches[0].clientY;
+    const touchEndZ = touches[0].clientZ;
 
     const diffX = touchEndX - touchStartX;
     const diffY = touchEndY - touchStartY;
+    const diffZ = touchEndZ - touchStartZ;
 
-    if (Math.abs(diffX) > Math.abs(diffY)) {
+    if ((Math.abs(diffX) > Math.abs(diffY)) || ((Math.abs(diffX) > Math.abs(diffZ)))) {
       // Horizontal swipe
       if (diffX > 0) {
         for (const fn of listeners.right) {
@@ -43,7 +49,7 @@ export const createSwipeControl = () => {
           handleDispatch(fn);
         }
       }
-    } else {
+    } else if ((Math.abs(diffY) > Math.abs(diffX))||(Math.abs(diffY) > Math.abs(diffZ))) {
       // Vertical swipe
       if (diffY > 0) {
         for (const fn of listeners.down) {
@@ -54,10 +60,22 @@ export const createSwipeControl = () => {
           handleDispatch(fn);
         }
       }
+    } else {
+      // profund swipe
+      if (diffZ > 0) {
+        for (const fn of listeners.forward) {
+          handleDispatch(fn);
+        }
+      } else if (diffZ < 0) {
+        for (const fn of listeners.backward) {
+          handleDispatch(fn);
+        }
+      }
     }
 
     touchStartX = touchEndX;
     touchStartY = touchEndY;
+    touchStartZ = touchEndZ;
   });
 
   const on = (

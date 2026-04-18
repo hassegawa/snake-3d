@@ -7,6 +7,8 @@ export const createKeyboardControl = () => {
     right: ["ArrowRight", "KeyD"],
     down: ["ArrowDown", "KeyS"],
     left: ["ArrowLeft", "KeyA"],
+    forward: ["KeyQ"],
+    backward: ["KeyE"],
     pause: ["KeyP"],
   };
 
@@ -15,6 +17,8 @@ export const createKeyboardControl = () => {
     right: new Set<Callback>(),
     down: new Set<Callback>(),
     left: new Set<Callback>(),
+    forward: new Set<Callback>(),
+    backward: new Set<Callback>(),
     pause: new Set<Callback>(),
   };
 
@@ -42,6 +46,16 @@ export const createKeyboardControl = () => {
     }
     if (controls.left.includes(ev.code)) {
       for (const fn of listeners.left) {
+        handleDispatch(fn);
+      }
+    }
+    if (controls.forward.includes(ev.code)) {
+      for (const fn of listeners.forward) {
+        handleDispatch(fn);
+      }
+    }
+    if (controls.backward.includes(ev.code)) {
+      for (const fn of listeners.backward) {
         handleDispatch(fn);
       }
     }
