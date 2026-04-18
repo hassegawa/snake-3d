@@ -40,9 +40,9 @@ const store = createStore({
 });
 
 const config = {
-  grid: 30,
+  grid: 20,
   cube: 1,
-  gap: 0.1,
+  gap: 0.0,
   get step() {
     return this.cube + this.gap;
   },
@@ -95,14 +95,19 @@ swipe.on("up", () => snake.direction.set(0, 1, 0), controlValidator("y"));
 swipe.on("down", () => snake.direction.set(0, -1, 0), controlValidator("y"));
 swipe.on("right", () => snake.direction.set(1, 0, 0), controlValidator("x"));
 swipe.on("left", () => snake.direction.set(-1, 0, 0), controlValidator("x"));
+swipe.on("forward", () => snake.direction.set(0, 0, 1), controlValidator("z"));
+swipe.on("backward", () => snake.direction.set(0, 0, -1), controlValidator("z"));
 keyboard.on("up", () => snake.direction.set(0, 1, 0), controlValidator("y"));
 keyboard.on("down", () => snake.direction.set(0, -1, 0), controlValidator("y"));
 keyboard.on("right", () => snake.direction.set(1, 0, 0), controlValidator("x"));
 keyboard.on("left", () => snake.direction.set(-1, 0, 0), controlValidator("x"));
+keyboard.on("forward", () => snake.direction.set(0, 0, 1), controlValidator("z"));
+keyboard.on("backward", () => snake.direction.set(0, 0, -1), controlValidator("z"));
+
 
 const scene = new Scene();
 
-const camera = createCamera({ x: 16, y: 36, z: 36 });
+const camera = createCamera({ x: 10, y: 10, z: 40 });
 
 const renderer = createRenderer(0x0d1116, true);
 app.appendChild(renderer.domElement);
@@ -114,17 +119,19 @@ const lights = createLights({
 
 scene.add(...Object.values(lights), createFloor());
 
-for (let x = -config.grid / 2; x <= config.grid / 2; x++) {
-  for (let y = -config.grid / 2; y <= config.grid / 2; y++) {
-    scene.add(
-      createCube(config.cube, 0x0d1116, {
-        x: x * config.step,
-        y: y * config.step,
-        z: 0,
-      })
-    );
-  }
-}
+//for (let x = -config.grid / 2; x <= config.grid / 2; x++) {
+//  for (let y = -config.grid / 2; y <= config.grid / 2; y++) {
+//    for(let z = -config.grid / 2; z <= config.grid/ 2; z++){
+//      scene.add(
+//      createCube(config.cube, 0x0d1116, {
+//        x: x * config.step,
+//        y: y * config.step,
+//        z: z * config.step,
+//      })
+//      );
+//    }
+//  }
+//}
 
 const icon = create("img", { src: "get-fullscreen.svg" });
 const btn = create(
@@ -216,6 +223,12 @@ const animate = (time: number) => {
       newHeadPosition.y = (config.grid / 2) * config.step;
     }
 
+    if (newHeadPosition.z > (config.grid / 2) * config.step) {
+      newHeadPosition.z = -(config.grid / 2) * config.step;
+    } else if (newHeadPosition.z < -(config.grid / 2) * config.step) {
+      newHeadPosition.z = (config.grid / 2) * config.step;
+    }
+
     if (newHeadPosition.distanceTo(food.position) < config.step / 2) {
       const { position } = snake.segments[snake.segments.length - 1];
       const cube = createCube(config.cube, colors[4], position.clone());
@@ -232,7 +245,7 @@ const animate = (time: number) => {
       const position = {
         x: newHeadPosition.x - 2,
         y: newHeadPosition.y + 3,
-        z: 0,
+        z: newHeadPosition.z,
       };
       writeText(`Game Over with ${store.get("score")}`, position);
     }
@@ -243,10 +256,10 @@ const animate = (time: number) => {
 
     snake.segments[0].position.copy(newHeadPosition);
 
-    const offset = 24;
-    const { x, y, z } = snake.segments[0].position;
-    camera.position.set(x + offset, y + offset, z + offset);
-    camera.lookAt(snake.segments[0].position);
+    const offset = 20;
+    //const { x, y, z } = snake.segments[0].position;
+    camera.position.set(offset, offset, offset);
+    camera.lookAt(0,0,0);
   }
 
   renderer.render(scene, camera);
